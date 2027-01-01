@@ -87,6 +87,10 @@ jobs:
             build --release --locked -p pdfjni
           find ../app/src/main/jniLibs -name '*.so' -exec ls -lh {} \;
 
+      - name: Make Gradle wrapper executable
+        working-directory: android
+        run: chmod +x gradlew
+
       - name: Build debug APK with Gradle wrapper
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
