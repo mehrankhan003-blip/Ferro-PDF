@@ -1,0 +1,33 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const docx_to_pdf: (a: number, b: number, c: number) => void;
+export const pdf_delete_pages: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_extract_pages: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_extract_text: (a: number, b: number, c: number) => void;
+export const pdf_extract_text_pw: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_info_full_json: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_info_json: (a: number, b: number, c: number) => void;
+export const pdf_merge_two: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_page_numbers: (a: number, b: number, c: number, d: number) => void;
+export const pdf_page_numbers_opts: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+export const pdf_protect: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_protect_owner: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+export const pdf_reorder_pages: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_resave_clean: (a: number, b: number, c: number) => void;
+export const pdf_rotate_all: (a: number, b: number, c: number, d: number) => void;
+export const pdf_rotate_pages: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+export const pdf_set_metadata: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
+export const pdf_to_docx: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_unlock: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_watermark: (a: number, b: number, c: number, d: number, e: number) => void;
+export const pdf_watermark_opts: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => void;
+export const __wbindgen_export: (a: number) => void;
+export const __wbindgen_export2: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_add_to_stack_pointer: (a: number) => number;
+export const __wbindgen_export3: (a: number, b: number) => number;
+export const __wbindgen_export4: (a: number, b: number, c: number) => void;
+export const __wbindgen_export5: (a: number) => void;
+export const __wbindgen_export6: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_start: () => void;
