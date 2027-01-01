@@ -1,0 +1,21 @@
+[package]
+name = "pdfcore"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.89"
+description = "Offline Rust PDF engine: bytes in, bytes out. No filesystem, no network. Vendored from pdf-toolkit-rust."
+
+[dependencies]
+# default-features off: drops rayon (threads) + chrono-clock so the same
+# crate compiles cleanly for Android and wasm32.
+lopdf = { version = "=0.48.0", default-features = false }
+getrandom = "=0.4.4"
+docx-rs = "=0.4.22"
+zip = { version = "=9.10.1", default-features = false, features = ["deflate"] }
+quick-xml = "=0.43.0"
+
+[dev-dependencies]
+docx-rs = "=0.4.22"
+zip = { version = "=9.10.1", default-features = false, features = ["deflate"] }
+lopdf = "=0.48.0"

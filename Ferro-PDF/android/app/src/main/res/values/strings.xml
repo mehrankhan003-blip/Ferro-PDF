@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App brand name lives ONLY here. Rename the app by changing this
+         one string (launcher label, splash, home header and About all
+         read it). FerroPDF — 0% Ads. Files stay on your own device. -->
+    <string name="app_name">FerroPDF</string>
+</resources>

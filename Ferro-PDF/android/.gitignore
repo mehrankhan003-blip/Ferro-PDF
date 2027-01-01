@@ -1,0 +1,20 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+
+# Rust build outputs (CI rebuilds the native libraries from source)
+rust/target/
+app/src/main/jniLibs/
+*.so
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# NOTE: gradlew, gradlew.bat and gradle/wrapper/* are intentionally NOT
+# ignored — the wrapper must be committed so CI (and Termux) can build.

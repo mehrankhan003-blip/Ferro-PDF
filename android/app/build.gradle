@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.pdftoolkit.rustapp'
+    compileSdk 34
+    // NDK used by CI (cargo-ndk) to build the Rust .so files.
+    // The .so files land in src/main/jniLibs/<abi>/ before Gradle runs.
+    ndkVersion '26.3.11579264'
+
+    defaultConfig {
+        applicationId "com.pdftoolkit.rustapp"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        // ABIs built by cargo-ndk in CI (arm64 primary, v7 older phones,
+        // x86_64 emulator/Chromebook).
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+        debug {
+            // Testing-signed APK produced by CI (standard debug key).
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    packaging {
+        jniLibs {
+            // Keep .so files uncompressed+page-aligned for fast loading.
+            useLegacyPackaging = false
+        }
+    }
+}
+
+dependencies {
+    // Pinned, minimal AndroidX set. No networking/analytics libraries —
+    // the app declares no INTERNET permission at all (zero-upload proof).
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+}

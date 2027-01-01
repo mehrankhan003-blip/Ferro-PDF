@@ -1,0 +1,15 @@
+[package]
+name = "pdfjni"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.89"
+description = "Hand-written JNI bindings exposing pdfcore to the Kotlin Android UI. Bytes in, bytes out."
+
+[lib]
+name = "pdfjni"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pdfcore = { path = "../pdfcore" }
+jni = "=0.21.1"

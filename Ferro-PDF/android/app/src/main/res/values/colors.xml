@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whitish premium design system (app only; web stays dark) -->
+    <color name="bg">#FAFAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#111318</color>
+    <color name="muted">#6B7280</color>
+    <color name="accent">#FF3B30</color>
+    <color name="accent2">#FF7A45</color>
+    <color name="ic_launcher_background">#FAFAFC</color>
+</resources>

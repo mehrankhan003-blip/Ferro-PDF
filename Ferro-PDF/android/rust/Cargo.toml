@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["pdfcore", "pdfjni"]
+
+# NOTE: panic = "unwind" (NOT abort) is deliberate for the Android build:
+# pdfjni wraps every call in catch_unwind so a malformed PDF can never
+# crash the app process; errors surface as Kotlin exceptions instead.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"

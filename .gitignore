@@ -1,0 +1,22 @@
+# Android / Gradle build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+
+# Rust build outputs (CI rebuilds native libraries from source)
+android/rust/target/
+android/app/src/main/jniLibs/
+*.so
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# NOTE: gradle wrapper (android/gradlew, gradlew.bat,
+# android/gradle/wrapper/*), pkg/*.wasm and preview PNGs are
+# intentionally NOT ignored — they must be committed so GitHub Pages
+# serves the site and CI can build the APK.

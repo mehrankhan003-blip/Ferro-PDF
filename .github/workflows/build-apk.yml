@@ -1,0 +1,102 @@
+name: Build FerroPDF APK
+
+# Monorepo: web lives at repo root (GitHub Pages), Android source in
+# android/. Builds the Rust pdfcore engine for 3 Android ABIs with
+# cargo-ndk, then packages the Kotlin app into a debug-signed testing
+# APK artifact. Everything pinned (JDK, SDK, NDK, Rust, cargo-ndk,
+# Gradle, AGP, Kotlin) for a reproducible build.
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "17"
+  ANDROID_PLATFORM: "android-34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+  ANDROID_NDK_VERSION: "26.3.11579264"
+  RUST_VERSION: "1.90.0"  # locked deps (lopdf 0.48, zip 9.10, aes) require >= 1.89
+  CARGO_NDK_VERSION: "3.5.4"
+
+jobs:
+  build-apk:
+    name: Rust engine + Android APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android platform, build-tools and NDK
+        run: |
+          sdkmanager --install \
+            "platforms;${ANDROID_PLATFORM}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "ndk;${ANDROID_NDK_VERSION}"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Set up Rust (pinned) with Android targets
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Cargo registry and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            android/rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('android/rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Run Rust engine tests
+        working-directory: android/rust
+        run: cargo test -p pdfcore --locked
+
+      - name: Install cargo-ndk (pinned)
+        run: cargo install cargo-ndk --version "${CARGO_NDK_VERSION}" --locked
+
+      - name: Build Rust native libraries into jniLibs
+        working-directory: android/rust
+        run: |
+          cargo ndk \
+            -t arm64-v8a \
+            -t armeabi-v7a \
+            -t x86_64 \
+            -o ../../app/src/main/jniLibs \
+            build --release --locked -p pdfjni
+          find ../../app/src/main/jniLibs -name '*.so' -exec ls -lh {} \;
+
+      - name: Build debug APK with Gradle wrapper
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Verify APK exists
+        run: ls -lh android/app/build/outputs/apk/debug/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferropdf-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,113 @@
+name: Release FerroPDF APK
+
+# Tag a version (git tag v1.0.0 && git push origin v1.0.0) and this
+# workflow builds the Android APK from android/ and publishes a
+# GitHub Release with the APK attached. Debug-signed testing build
+# until a release keystore is configured.
+
+"on":
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  JAVA_VERSION: "17"
+  ANDROID_PLATFORM: "android-34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+  ANDROID_NDK_VERSION: "26.3.11579264"
+  RUST_VERSION: "1.90.0"  # locked deps (lopdf 0.48, zip 9.10, aes) require >= 1.89
+  CARGO_NDK_VERSION: "3.5.4"
+
+jobs:
+  build-apk:
+    name: Rust engine + Android APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android platform, build-tools and NDK
+        run: |
+          sdkmanager --install \
+            "platforms;${ANDROID_PLATFORM}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "ndk;${ANDROID_NDK_VERSION}"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Set up Rust (pinned) with Android targets
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Cache Cargo registry and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            android/rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('android/rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Run Rust engine tests
+        working-directory: android/rust
+        run: cargo test -p pdfcore --locked
+
+      - name: Install cargo-ndk (pinned)
+        run: cargo install cargo-ndk --version "${CARGO_NDK_VERSION}" --locked
+
+      - name: Build Rust native libraries into jniLibs
+        working-directory: android/rust
+        run: |
+          cargo ndk \
+            -t arm64-v8a \
+            -t armeabi-v7a \
+            -t x86_64 \
+            -o ../../app/src/main/jniLibs \
+            build --release --locked -p pdfjni
+          find ../../app/src/main/jniLibs -name '*.so' -exec ls -lh {} \;
+
+      - name: Build debug APK with Gradle wrapper
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Verify APK exists
+        run: ls -lh android/app/build/outputs/apk/debug/
+
+      - name: Rename APK for release
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "FerroPDF-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish GitHub Release with APK attached
+        uses: softprops/action-gh-release@v2
+        with:
+          files: FerroPDF-${{ github.ref_name }}.apk
+          generate_release_notes: true
+          body: |
+            ## FerroPDF ${{ github.ref_name }} — Android APK
+
+            **0% Ads • Files stay on your own device • No uploads • No signup • Unlimited**
+
+            15 PDF tools powered by a native Rust engine, with zero
+            permissions — the app does not even declare the INTERNET
+            permission, so Android itself blocks any network access.
+
+            Install: download the APK below and allow "install unknown
+            apps" for your browser/Files app once. This is a
+            debug-signed testing build from GitHub Actions.
+
+            Prefer the browser? The web version (17 tools) is live at
+            https://mehrankhan003-blip.github.io/Ferro-PDF/
