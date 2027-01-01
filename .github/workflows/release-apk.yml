@@ -34,15 +34,16 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK (pinned packages)
         uses: android-actions/setup-android@v3
+        with:
+          # Explicit packages: the action default tries to install the
+          # obsolete 'tools' package, which sdkmanager no longer provides
+          # ("Warning: Failed to find package 'tools'").
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;26.3.11579264"
 
-      - name: Install pinned Android platform, build-tools and NDK
+      - name: Export NDK paths for cargo-ndk
         run: |
-          sdkmanager --install \
-            "platforms;${ANDROID_PLATFORM}" \
-            "build-tools;${ANDROID_BUILD_TOOLS}" \
-            "ndk;${ANDROID_NDK_VERSION}"
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
 
@@ -77,9 +78,9 @@ jobs:
             -t arm64-v8a \
             -t armeabi-v7a \
             -t x86_64 \
-            -o ../../app/src/main/jniLibs \
+            -o ../app/src/main/jniLibs \
             build --release --locked -p pdfjni
-          find ../../app/src/main/jniLibs -name '*.so' -exec ls -lh {} \;
+          find ../app/src/main/jniLibs -name '*.so' -exec ls -lh {} \;
 
       - name: Build debug APK with Gradle wrapper
         working-directory: android
